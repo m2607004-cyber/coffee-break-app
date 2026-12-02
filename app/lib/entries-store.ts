@@ -55,7 +55,11 @@ export const EXPENSE_CATEGORIES = [
 export const INCOME_CATEGORIES = ["バイト", "仕送り", "奨学金", "お小遣い", "その他"];
 
 /** カテゴリのイラスト（絵文字）。以前のバージョンのカテゴリ名にも対応 */
+/** 残金タブの収入に出す「先月からの繰り越し」（記録ではなく、先月末の残金から計算する） */
+export const CARRYOVER_CATEGORY = "先月からの繰り越し";
+
 const CATEGORY_ICONS: Record<string, string> = {
+  [CARRYOVER_CATEGORY]: "🔁",
   食費: "🍙",
   外食: "🍜",
   交通: "🚃",

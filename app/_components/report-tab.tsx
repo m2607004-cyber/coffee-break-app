@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  CARRYOVER_CATEGORY,
   monthlyBudget,
   setInitialBalance,
   upcomingThisMonth,
@@ -39,6 +40,17 @@ export default function ReportTab() {
   const income = sumBy(monthEntries, "income");
   const expense = sumBy(monthEntries, "expense");
 
+  // 先月からの繰り越し＝先月末の残金（使い切らなかった予算や自由費も含む）。
+  // 記録を始める前の月は 0。記録を始めた月はスタート時の所持金になる。
+  const carryover = useMemo(() => {
+    const firstMonth = entries.reduce((m, e) => (e.date.slice(0, 7) < m ? e.date.slice(0, 7) : m), thisMonth);
+    if (month < firstMonth) return 0;
+    const before = entries.filter((e) => e.date < `${month}-01`);
+    return initialBalance + sumBy(before, "income") - sumBy(before, "expense");
+  }, [entries, initialBalance, month, thisMonth]);
+  const carryIn = Math.max(0, carryover);
+  const incomeWithCarry = income + carryIn;
+
   // 今月これから来る固定収支を考えた「1日あたり使える目安」
   const upcoming = upcomingThisMonth(rules, today);
   const upcomingExpense = upcoming.filter((r) => r.type === "expense").reduce((s, r) => s + r.amount, 0);
@@ -68,8 +80,11 @@ export default function ReportTab() {
       }
       return [...map.entries()].sort((a, b) => b[1] - a[1]);
     };
-    return { expense: sum("expense"), income: sum("income") };
-  }, [monthEntries]);
+    const income = sum("income");
+    if (carryIn > 0) income.push([CARRYOVER_CATEGORY, carryIn]);
+    income.sort((a, b) => b[1] - a[1]);
+    return { expense: sum("expense"), income };
+  }, [monthEntries, carryIn]);
 
 
   return (
@@ -118,7 +133,7 @@ export default function ReportTab() {
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="グラフの切り替え">
         <ChartTile
           label="収入"
-          value={income}
+          value={incomeWithCarry}
           className={incomeText}
           active={chartType === "income"}
           onClick={() => setChartType("income")}
@@ -132,6 +147,13 @@ export default function ReportTab() {
         />
         <Stat label="収支" value={income - expense} className={income - expense < 0 ? expenseText : ""} />
       </div>
+      {carryover !== 0 && (
+        <p className="-mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          {carryIn > 0
+            ? `※収入には先月からの繰り越し ${yen.format(carryIn)} を含みます（収支はこの月の収入−支出で、繰り越しは含みません）`
+            : `※先月末の残金が ${yen.format(-carryover)} 足りなかったため、繰り越しはありません`}
+        </p>
+      )}
 
       <Card title={`${monthLabel(month)}の${chartType === "expense" ? "支出" : "収入"}の内訳`}>
         {byCategory[chartType].length === 0 ? (
@@ -143,7 +165,7 @@ export default function ReportTab() {
             key={`${month}-${chartType}`}
             type={chartType}
             data={byCategory[chartType]}
-            total={chartType === "expense" ? expense : income}
+            total={chartType === "expense" ? expense : incomeWithCarry}
           />
         )}
       </Card>
