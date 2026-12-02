@@ -138,6 +138,9 @@ export default function BudgetTab() {
                     予算内に収めるための1日の目安（あと{daysLeft}日）
                   </div>
                   <div className="text-2xl font-bold tabular-nums">{yen.format(perDay)}</div>
+                  <p className="mt-1 text-left text-xs text-zinc-500 dark:text-zinc-400">
+                    ※残りの予算を、今日を含めた残りの日数で割っています。今日使った分はすでに予算から引かれているため、目安は少し少なめに出ます。
+                  </p>
                 </div>
               )}
             </Card>
