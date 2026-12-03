@@ -10,7 +10,7 @@ import {
   useEntries,
   type Budget,
 } from "../lib/entries-store";
-import { daysInMonth, monthLabel, todayStr, yen } from "../lib/format";
+import { monthLabel, todayStr, yen } from "../lib/format";
 import AmountField from "./amount-field";
 import { Card, CategoryIcon, MonthSwitcher } from "./ui";
 
@@ -88,13 +88,6 @@ export default function BudgetTab() {
     return <BudgetEditor initial={budget} categories={categories} onDone={() => setEditing(false)} />;
   }
 
-  const isThisMonth = month === thisMonth;
-  const daysLeft = daysInMonth(thisMonth) - Number(today.slice(8, 10)) + 1;
-  const perDay =
-    total !== null && isThisMonth
-      ? Math.max(0, Math.floor((total - totalSpent) / daysLeft))
-      : null;
-
   return (
     <div className="space-y-4">
       <MonthSwitcher month={month} onChange={setMonth} />
@@ -132,17 +125,6 @@ export default function BudgetTab() {
                   {Math.round((totalSpent / Math.max(1, total)) * 100)}%
                 </span>
               </div>
-              {perDay !== null && (
-                <div className="mt-3 rounded-xl bg-zinc-100 px-4 py-2 text-center dark:bg-zinc-800">
-                  <div className="text-xs text-zinc-600 dark:text-zinc-300">
-                    予算内に収めるための1日の目安（あと{daysLeft}日）
-                  </div>
-                  <div className="text-2xl font-bold tabular-nums">{yen.format(perDay)}</div>
-                  <p className="mt-1 text-left text-xs text-zinc-500 dark:text-zinc-400">
-                    ※残りの予算を、今日を含めた残りの日数で割っています。今日使った分はすでに予算から引かれているため、目安は少し少なめに出ます。
-                  </p>
-                </div>
-              )}
             </Card>
           )}
 

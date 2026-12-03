@@ -92,7 +92,7 @@ export default function ReportTab() {
       <BalanceCard balance={balance} initialBalance={initialBalance} />
 
       {free ? (
-        <FreeMoneyCard free={free} />
+        <FreeMoneyCard free={free} daysLeft={daysLeft} />
       ) : (
         <Card title={`今月の使えるお金（あと${daysLeft}日）`}>
           <div className="space-y-1 text-sm">
@@ -208,8 +208,10 @@ function ChartTile({
 }
 
 /** 自由費（残金 − 今月の予算の残り）の欄 */
-function FreeMoneyCard({ free }: { free: ReturnType<typeof computeFreeMoney> }) {
+function FreeMoneyCard({ free, daysLeft }: { free: ReturnType<typeof computeFreeMoney>; daysLeft: number }) {
   const short = free.free < 0;
+  // 予算内に収めるための1日の目安（今月の予算の残り ÷ 今日を含めた残りの日数）
+  const perDay = Math.floor(free.budgetLeft / daysLeft);
   return (
     <Card title="自由費">
       <div className="text-xs text-zinc-500">予算とは別に、自由に使えるお金</div>
@@ -237,6 +239,16 @@ function FreeMoneyCard({ free }: { free: ReturnType<typeof computeFreeMoney> }) 
           ⚠ 今月の予算を {yen.format(free.budgetOver)} オーバーしています
         </p>
       )}
+
+      <div className="mt-3 rounded-xl bg-zinc-100 px-4 py-2 text-center dark:bg-zinc-800">
+        <div className="text-xs text-zinc-600 dark:text-zinc-300">
+          予算内に収めるための1日の目安（あと{daysLeft}日）
+        </div>
+        <div className="text-2xl font-bold tabular-nums">{yen.format(perDay)}</div>
+        <p className="mt-1 text-left text-xs text-zinc-500 dark:text-zinc-400">
+          ※今月の予算の残りを、今日を含めた残りの日数で割っています。今日使った分はすでに予算から引かれているため、目安は少し少なめに出ます。
+        </p>
+      </div>
     </Card>
   );
 }
